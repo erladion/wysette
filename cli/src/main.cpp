@@ -72,7 +72,7 @@ int run(const CliOptions& opts) {
       throw CliError{QStringLiteral("couldn’t write %1").arg(output)};
     }
     say(QStringLiteral("Saved %1 page%2 as %3").arg(result.pages).arg(result.pages == 1 ? "" : "s").arg(output));
-    const qsizetype count = result.warnings.size() + settings.problems.size();
+    const QtSize count = result.warnings.size() + settings.problems.size();
     if (opts.failOnWarning && count > 0) {
       warn(QStringLiteral("%1: %2 warning%3 (--fail-on-warning)").arg(COMMAND).arg(count).arg(count == 1 ? "" : "s"));
       return 1;

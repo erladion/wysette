@@ -1,5 +1,7 @@
 #include "Options.h"
 
+#include "Common.h"
+
 namespace Wysette {
 
 const char* const USAGE = R"(Usage: wysette-cli --export-pdf <folder> [options]
@@ -33,9 +35,9 @@ ParsedArgs parseArgs(const QStringList& args) {
       parsed.error = QStringLiteral("unexpected %1: options start with --").arg(arg);
       return parsed;
     }
-    const qsizetype eq = arg.indexOf('=');
+    const QtSize eq = arg.indexOf('=');
     const QString name = eq < 0 ? arg : arg.left(eq);
-    const qsizetype which = valued.indexOf(name);
+    const QtSize which = valued.indexOf(name);
     if (which >= 0) {
       std::optional<QString> value;
       if (eq >= 0) {

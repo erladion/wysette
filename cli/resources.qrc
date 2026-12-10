@@ -1,0 +1,11 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/assets">
+    <file alias="layout.js">assets/layout.js</file>
+    <file alias="print.css">assets/print.css</file>
+    <file alias="constants.json">assets/constants.json</file>
+  </qresource>
+  <qresource prefix="/sphinx">
+    <file alias="mysteditor_build.py">../resources/sphinx/mysteditor_build.py</file>
+  </qresource>
+</RCC>

@@ -29,14 +29,14 @@ const QHash<QString, FontFormat> FONT_FORMATS = {
 };
 
 // Big-endian reads that give 0 past the end: a damaged file isn't worth a crash.
-quint32 u16(const QByteArray& b, qsizetype at) {
+quint32 u16(const QByteArray& b, QtSize at) {
   if (at < 0 || at + 2 > b.size()) {
     return 0;
   }
   return (quint8(b[at]) << 8) | quint8(b[at + 1]);
 }
 
-quint32 u32(const QByteArray& b, qsizetype at) {
+quint32 u32(const QByteArray& b, QtSize at) {
   return (u16(b, at) << 16) | u16(b, at + 2);
 }
 
@@ -55,7 +55,7 @@ double rasterRatio(const QByteArray& b) {
     return h > 0 ? u32(b, 16) / h : 0;
   }
   if (b.startsWith("\xFF\xD8")) {
-    for (qsizetype at = 2; at + 9 < b.size();) {
+    for (QtSize at = 2; at + 9 < b.size();) {
       if (quint8(b[at]) != 0xFF) {
         return 0;
       }
@@ -94,7 +94,7 @@ QMap<QByteArray, QByteArray> fontTables(const QByteArray& b) {
   const QByteArray sig = b.left(4);
   if (sig == "wOFF") {
     for (quint32 i = 0, n = u16(b, 12); i < n; i++) {
-      const qsizetype o = 44 + i * 20;
+      const QtSize o = 44 + i * 20;
       const quint32 offset = u32(b, o + 4);
       const quint32 length = u32(b, o + 8);
       const quint32 original = u32(b, o + 12);
@@ -112,13 +112,13 @@ QMap<QByteArray, QByteArray> fontTables(const QByteArray& b) {
     }
     return out;
   }
-  const qsizetype base = sig == "ttcf" ? u32(b, 12) : 0;
+  const QtSize base = sig == "ttcf" ? u32(b, 12) : 0;
   const QByteArray kind = b.mid(base, 4);
   if (kind != QByteArray("\0\x01\0\0", 4) && kind != "OTTO" && kind != "true") {
     return out;
   }
   for (quint32 i = 0, n = u16(b, base + 4); i < n; i++) {
-    const qsizetype o = base + 12 + i * 16;
+    const QtSize o = base + 12 + i * 16;
     out.insert(b.mid(o, 4), b.mid(u32(b, o + 8), u32(b, o + 12)));
   }
   return out;
@@ -133,7 +133,7 @@ QString nameOf(const QByteArray& name, std::initializer_list<int> ids) {
   QHash<int, Found> found;
   const quint32 strings = u16(name, 4);
   for (quint32 i = 0, n = u16(name, 2); i < n; i++) {
-    const qsizetype o = 6 + i * 12;
+    const QtSize o = 6 + i * 12;
     const quint32 platform = u16(name, o);
     const quint32 encoding = u16(name, o + 2);
     const quint32 language = u16(name, o + 4);
@@ -141,7 +141,7 @@ QString nameOf(const QByteArray& name, std::initializer_list<int> ids) {
     const QByteArray bytes = name.mid(strings + u16(name, o + 10), u16(name, o + 8));
     QString text;
     if (platform == 0 || platform == 3) {
-      for (qsizetype k = 0; k + 1 < bytes.size(); k += 2) {
+      for (QtSize k = 0; k + 1 < bytes.size(); k += 2) {
         text.append(QChar(char16_t((quint8(bytes[k]) << 8) | quint8(bytes[k + 1]))));
       }
     } else if (platform == 1 && encoding == 0) {
@@ -211,9 +211,9 @@ FontInfo fontInfo(const QByteArray& b, const QString& file) {
     const quint32 count = u16(fvar, 8);
     const quint32 size = u16(fvar, 10);
     for (quint32 i = 0; i < count; i++) {
-      const qsizetype o = axes + i * size;
+      const QtSize o = axes + i * size;
       if (fvar.mid(o, 4) == "wght") {
-        const auto fixed = [&](qsizetype at) { return std::lround(qint32(u32(fvar, at)) / 65536.0); };
+        const auto fixed = [&](QtSize at) { return std::lround(qint32(u32(fvar, at)) / 65536.0); };
         weight = QStringLiteral("%1 %2").arg(fixed(o + 4)).arg(fixed(o + 12));
       }
     }
@@ -267,8 +267,9 @@ QString pdfStylesheet(const QString& root, const QString& path) {
   };
   const auto replaceAll = [](const QString& text, const QRegularExpression& re, const auto& with) {
     QString out;
-    qsizetype last = 0;
-    for (const QRegularExpressionMatch& m : re.globalMatch(text)) {
+    QtSize last = 0;
+    for (QRegularExpressionMatchIterator it = re.globalMatch(text); it.hasNext();) {
+      const QRegularExpressionMatch m = it.next();
       out += text.mid(last, m.capturedStart() - last) + with(m);
       last = m.capturedEnd();
     }

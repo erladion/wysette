@@ -1,14 +1,18 @@
 # wysette-cli
 
 A Sphinx project's PDF from the command line, made as Wysette's File → Export PDF
-makes it, without Electron: for CI. C++ with Qt Core; Chrome or Chromium (131 or
-newer) prints the PDF.
+makes it, without Electron: for CI. C++17 with Qt Core, Qt 6 or 5.15; Chrome or
+Chromium (131 or newer) prints the PDF.
 
 ```sh
 cmake -S cli -B cli/build -DCMAKE_PREFIX_PATH=~/Qt/6.11.2/gcc_64
 cmake --build cli/build
 cli/build/wysette-cli --export-pdf docs --python .venv/bin/python --output manual.pdf
 ```
+
+Without `CMAKE_PREFIX_PATH` CMake uses the system's Qt: Qt 6 if it has it, else
+Qt 5.15 (Debian and Ubuntu: `qtbase5-dev`). The first configure downloads toml++
+(header-only) from GitHub.
 
 The options are the app's `--export-pdf` ones, with `--chrome` (or `$WYSETTE_CHROME`)
 for the browser; `--help` lists them.

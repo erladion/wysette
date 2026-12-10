@@ -193,7 +193,7 @@ void Chrome::stop() {
 
 void Chrome::send(const QJsonObject& message) {
   const QByteArray data = QJsonDocument(message).toJson(QJsonDocument::Compact) + '\0';
-  for (qsizetype done = 0; done < data.size();) {
+  for (QtSize done = 0; done < data.size();) {
     const ssize_t n = write(m_writeFd, data.constData() + done, size_t(data.size() - done));
     if (n < 0 && errno == EINTR) {
       continue;
@@ -208,7 +208,7 @@ void Chrome::send(const QJsonObject& message) {
 QJsonObject Chrome::receive(int timeoutMs) {
   const QDeadlineTimer deadline(timeoutMs);
   for (;;) {
-    const qsizetype end = m_buffer.indexOf('\0');
+    const QtSize end = m_buffer.indexOf('\0');
     if (end >= 0) {
       const QByteArray message = m_buffer.left(end);
       m_buffer.remove(0, end + 1);
@@ -260,7 +260,7 @@ QJsonObject Chrome::call(const QString& method, const QJsonObject& params, const
 
 QJsonObject Chrome::waitForEvent(const QString& method, const QString& sessionId, int timeoutMs) {
   const auto matches = [&](const QJsonObject& event) { return event.value("method").toString() == method && event.value("sessionId").toString() == sessionId; };
-  for (qsizetype i = 0; i < m_events.size(); i++) {
+  for (QtSize i = 0; i < m_events.size(); i++) {
     if (matches(m_events[i])) {
       return m_events.takeAt(i).value("params").toObject();
     }

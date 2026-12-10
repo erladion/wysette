@@ -65,8 +65,22 @@ QByteArray printToPdf(Chrome& chrome, const QString& session) {
     // Tagged (accessible) PDF; Chromium makes the outline from its headings.
     {"generateTaggedPDF", true},
     {"generateDocumentOutline", true},
+    // Read in parts: a long manual's PDF in one message could be more than a JSON
+    // document holds (about 128 MB in Qt 5).
+    {"transferMode", "ReturnAsStream"},
   };
-  return QByteArray::fromBase64(chrome.call("Page.printToPDF", params, session).value("data").toString().toLatin1());
+  const QString stream = chrome.call("Page.printToPDF", params, session).value("stream").toString();
+  QByteArray pdf;
+  for (;;) {
+    const QJsonObject part = chrome.call("IO.read", {{"handle", stream}, {"size", 4 * 1024 * 1024}}, session);
+    const QByteArray data = part.value("data").toString().toLatin1();
+    pdf += part.value("base64Encoded").toBool() ? QByteArray::fromBase64(data) : data;
+    if (part.value("eof").toBool()) {
+      break;
+    }
+  }
+  chrome.call("IO.close", {{"handle", stream}}, session);
+  return pdf;
 }
 
 PdfResult print(Chrome& chrome, const QString& htmlFile, QJsonObject layout, const QString& css, const std::function<void(const QString&)>& step) {

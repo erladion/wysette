@@ -1,5 +1,7 @@
 #include "Settings.h"
 
+#include "Common.h"
+
 #include <QLocale>
 #include <QRegularExpression>
 #include <cmath>
@@ -162,7 +164,7 @@ private:
     if (v.isEmpty() || absolute.match(v).hasMatch()) {
       return {};
     }
-    const qsizetype slash = m_file.lastIndexOf('/');
+    const QtSize slash = m_file.lastIndexOf('/');
     return joinPath(slash < 0 ? QString() : m_file.left(slash), v);
   }
 

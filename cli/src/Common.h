@@ -1,9 +1,13 @@
 // What the command line's parts share: its errors, and paths as the app treats them.
 #pragma once
 
+#include <QByteArray>
 #include <QString>
 
 namespace Wysette {
+
+// Sizes and positions in Qt's containers: qsizetype in Qt 6, int in Qt 5.
+using QtSize = decltype(QByteArray().size());
 
 // What went wrong, in words for the writer.
 struct CliError {

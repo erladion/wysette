@@ -1,5 +1,7 @@
 #include "PdfOutline.h"
 
+#include "Common.h"
+
 #include <QHash>
 #include <QSet>
 #include <algorithm>
@@ -34,7 +36,8 @@ bool isSpace(char c) {
 }
 
 bool isDelimiter(char c) {
-  return isSpace(c) || QByteArrayView("()<>[]{}/%").contains(c);
+  static const QByteArray delimiters("()<>[]{}/%");
+  return isSpace(c) || delimiters.contains(c);
 }
 
 int hexDigit(char c) {
@@ -54,7 +57,7 @@ int hexDigit(char c) {
 QString decodeText(const QByteArray& b) {
   if (b.startsWith("\xFE\xFF")) {
     QString out;
-    for (qsizetype i = 2; i + 1 < b.size(); i += 2) {
+    for (QtSize i = 2; i + 1 < b.size(); i += 2) {
       out.append(QChar(char16_t((quint8(b[i]) << 8) | quint8(b[i + 1]))));
     }
     return out;
@@ -69,13 +72,13 @@ public:
   explicit PdfReader(const QByteArray& data) : m_data(data) {}
 
   bool readXref() {
-    const qsizetype start = m_data.lastIndexOf("startxref");
+    const QtSize start = m_data.lastIndexOf("startxref");
     if (start < 0) {
       return false;
     }
-    qsizetype at = start + 9;
+    QtSize at = start + 9;
     bool ok = false;
-    qsizetype xref = token(at).toLongLong(&ok);
+    QtSize xref = token(at).toLongLong(&ok);
     if (!ok || xref < 0 || xref >= m_data.size()) {
       return false;
     }
@@ -85,7 +88,7 @@ public:
       return false;
     }
     for (;;) {
-      const qsizetype mark = at;
+      const QtSize mark = at;
       const QByteArray first = token(at);
       if (first == "trailer") {
         skipSpace(at);
@@ -99,7 +102,7 @@ public:
         return false;
       }
       for (int i = 0; i < count; i++) {
-        const qsizetype offset = token(at).toLongLong();
+        const QtSize offset = token(at).toLongLong();
         token(at); // generation
         if (token(at) == "n") {
           m_offsets.insert(from + i, offset);
@@ -116,7 +119,7 @@ public:
     }
     PdfValue value;
     if (const auto offset = m_offsets.constFind(num); offset != m_offsets.cend()) {
-      qsizetype at = *offset;
+      QtSize at = *offset;
       token(at);
       token(at);
       if (token(at) == "obj") {
@@ -136,7 +139,7 @@ public:
   }
 
 private:
-  void skipSpace(qsizetype& at) const {
+  void skipSpace(QtSize& at) const {
     while (at < m_data.size()) {
       if (isSpace(m_data[at])) {
         at++;
@@ -151,16 +154,16 @@ private:
   }
 
   // A plain token: a number or a keyword.
-  QByteArray token(qsizetype& at) const {
+  QByteArray token(QtSize& at) const {
     skipSpace(at);
-    const qsizetype start = at;
+    const QtSize start = at;
     while (at < m_data.size() && !isDelimiter(m_data[at])) {
       at++;
     }
     return m_data.mid(start, at - start);
   }
 
-  PdfValue parseValue(qsizetype& at, int depth) {
+  PdfValue parseValue(QtSize& at, int depth) {
     PdfValue v;
     if (depth > 64 || at >= m_data.size()) {
       return v;
@@ -192,7 +195,7 @@ private:
           at++;
           return v;
         }
-        const qsizetype before = at;
+        const QtSize before = at;
         v.items.push_back(parseValue(at, depth + 1));
         if (at == before) {
           return v;
@@ -254,7 +257,7 @@ private:
     v.type = PdfValue::Type::Number;
     v.number = n;
     // "12 0 R": a reference.
-    qsizetype ahead = at;
+    QtSize ahead = at;
     bool isInt = false;
     const int num = word.toInt(&isInt);
     if (isInt) {
@@ -269,7 +272,7 @@ private:
     return v;
   }
 
-  QByteArray literalString(qsizetype& at) const {
+  QByteArray literalString(QtSize& at) const {
     QByteArray out;
     int nesting = 0;
     for (at++; at < m_data.size(); at++) {
@@ -315,7 +318,7 @@ private:
   }
 
   const QByteArray& m_data;
-  QHash<int, qsizetype> m_offsets;
+  QHash<int, QtSize> m_offsets;
   QHash<int, PdfValue> m_cache;
   PdfValue m_trailer;
 };
@@ -486,7 +489,10 @@ Outline outlineOf(const QByteArray& pdf) {
 }
 
 QList<int> headingPages(const QStringList& headings, const QList<OutlineEntry>& entries) {
-  QList<int> out(headings.size(), 0);
+  QList<int> out;
+  for (int k = 0; k < headings.size(); k++) {
+    out.append(0);
+  }
   QStringList a;
   QStringList b;
   for (const QString& h : headings) {
