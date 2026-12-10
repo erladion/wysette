@@ -1,0 +1,19 @@
+{
+  "textFonts": "\"Noto Sans\", \"Segoe UI\", \"DejaVu Sans\", \"Liberation Sans\", Arial, sans-serif",
+  "codeFonts": "\"DejaVu Sans Mono\", \"Liberation Mono\", Consolas, monospace",
+  "paperMm": {
+    "A4": {
+      "width": 210,
+      "height": 297
+    },
+    "Letter": {
+      "width": 215.9,
+      "height": 279.4
+    }
+  },
+  "marginMm": {
+    "top": 22,
+    "bottom": 20,
+    "side": 20
+  }
+}
