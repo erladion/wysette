@@ -1,0 +1,2 @@
+[pdf]
+site_css = false   # print.css is for the website pages, not the PDF

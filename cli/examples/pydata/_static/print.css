@@ -1,0 +1,54 @@
+/* Printing a page of the manual: the page setup and print rules of Wysette's PDF,
+   for the pydata theme. Linked with media="print" (conf.py). The headers come from
+   print.js: CSS can't take the page's title for them. */
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 20mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans", "Segoe UI", "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #57606a;
+  }
+}
+
+/* The website around the page */
+.bd-header, .bd-header-article, .bd-sidebar-primary, .bd-sidebar-secondary,
+.bd-footer, .bd-footer-article, .prev-next-area, .prev-next-footer,
+#pst-back-to-top, .skip-link, a.headerlink, .bd-search {
+  display: none !important;
+}
+.bd-container, .bd-container__inner, .bd-page-width, .bd-main, .bd-content,
+.bd-article-container, .bd-article {
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* The PDF's type: smaller than on screen (the theme's sizes are in rem) */
+html { font-size: 10.5pt; }
+body {
+  background: #fff;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+h1, h2, h3, h4, h5, h6 { font-weight: 650; line-height: 1.25; margin: 1.4em 0 0.5em; break-after: avoid; }
+h1 { font-size: 1.9em; margin-top: 0; }
+h2 { font-size: 1.4em; }
+h3 { font-size: 1.15em; }
+h4, h5, h6 { font-size: 1em; }
+
+/* Where pages may break */
+p, li, dd { orphans: 3; widows: 3; }
+div.highlight, figure, .admonition, tr { break-inside: avoid; }
+thead { display: table-header-group; }
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+img { max-width: 100%; height: auto; }
+a { text-decoration: none; }
+/* Shadows print as solid black boxes (the theme sets them with !important) */
+.bd-article :is(.admonition, div.highlight, pre) { box-shadow: none !important; }

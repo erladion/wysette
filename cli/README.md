@@ -40,3 +40,8 @@ for the browser; `--help` lists them.
 - Windows: Chrome is started with `posix_spawn` and pipes on descriptors 3 and 4.
 - Setting up a Python environment from the project's requirements, as the app does
   with uv: give `--python`, or have a virtualenv in or above the project.
+
+## Printing the website too
+
+`examples/pydata/` gives a pydata-sphinx-theme site the PDF's page setup when a page
+is printed from the browser, and a button for the whole manual's PDF.
